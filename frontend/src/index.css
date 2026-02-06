@@ -1,0 +1,380 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Healthcare Management System Design System
+   Inspired by Stripe/Linear with medical trust colors
+   Primary: Teal/Green (medical, trust, health)
+   Secondary: Soft Blue (calm, professional)
+   Accent: Warm amber for alerts/warnings
+*/
+
+
+
+@layer base {
+  :root {
+    /* Core Colors - Light Mode */
+    --background: 210 20% 98%;
+    --foreground: 215 25% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 12%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 12%;
+
+    /* Primary - Medical Teal */
+    --primary: 168 76% 36%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 168 60% 94%;
+    --primary-dark: 168 80% 28%;
+
+    /* Secondary - Soft Blue */
+    --secondary: 210 60% 95%;
+    --secondary-foreground: 210 40% 30%;
+
+    /* Muted */
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 15% 50%;
+
+    /* Accent - Warm Blue */
+    --accent: 210 90% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    /* Destructive / Error */
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Status Colors */
+    --success: 142 72% 40%;
+    --success-foreground: 0 0% 100%;
+    --success-light: 142 50% 94%;
+    
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+    --warning-light: 38 80% 94%;
+    
+    --info: 210 90% 55%;
+    --info-foreground: 0 0% 100%;
+    --info-light: 210 80% 95%;
+    
+    --error: 0 72% 51%;
+    --error-light: 0 70% 96%;
+
+    /* Emergency */
+    --emergency: 0 85% 60%;
+    --emergency-foreground: 0 0% 100%;
+    --emergency-light: 0 80% 95%;
+
+    /* Border & Input */
+    --border: 214 20% 90%;
+    --input: 214 20% 90%;
+    --ring: 168 76% 36%;
+
+    --radius: 0.75rem;
+
+    /* Sidebar */
+    --sidebar-background: 210 30% 98%;
+    --sidebar-foreground: 215 25% 30%;
+    --sidebar-primary: 168 76% 36%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 168 60% 94%;
+    --sidebar-accent-foreground: 168 80% 28%;
+    --sidebar-border: 214 20% 92%;
+    --sidebar-ring: 168 76% 36%;
+
+    /* Gradients */
+    --gradient-primary: linear-gradient(135deg, hsl(168, 76%, 36%) 0%, hsl(168, 80%, 28%) 100%);
+    --gradient-accent: linear-gradient(135deg, hsl(210, 90%, 55%) 0%, hsl(210, 90%, 45%) 100%);
+    --gradient-success: linear-gradient(135deg, hsl(142, 72%, 40%) 0%, hsl(142, 72%, 32%) 100%);
+    --gradient-warning: linear-gradient(135deg, hsl(38, 92%, 50%) 0%, hsl(28, 92%, 45%) 100%);
+    --gradient-glass: linear-gradient(135deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.7) 100%);
+    --gradient-hero: linear-gradient(135deg, hsl(168, 76%, 36%) 0%, hsl(210, 90%, 55%) 100%);
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 hsl(215 25% 12% / 0.03);
+    --shadow-md: 0 4px 6px -1px hsl(215 25% 12% / 0.05), 0 2px 4px -2px hsl(215 25% 12% / 0.05);
+    --shadow-lg: 0 10px 15px -3px hsl(215 25% 12% / 0.08), 0 4px 6px -4px hsl(215 25% 12% / 0.08);
+    --shadow-xl: 0 20px 25px -5px hsl(215 25% 12% / 0.1), 0 8px 10px -6px hsl(215 25% 12% / 0.1);
+    --shadow-card: 0 1px 3px 0 hsl(215 25% 12% / 0.04), 0 1px 2px -1px hsl(215 25% 12% / 0.04);
+    --shadow-card-hover: 0 4px 12px 0 hsl(215 25% 12% / 0.08);
+  }
+
+  .dark {
+    --background: 215 25% 9%;
+    --foreground: 210 20% 98%;
+
+    --card: 215 25% 12%;
+    --card-foreground: 210 20% 98%;
+
+    --popover: 215 25% 12%;
+    --popover-foreground: 210 20% 98%;
+
+    --primary: 168 70% 45%;
+    --primary-foreground: 0 0% 100%;
+    --primary-light: 168 60% 15%;
+    --primary-dark: 168 70% 55%;
+
+    --secondary: 215 25% 18%;
+    --secondary-foreground: 210 20% 90%;
+
+    --muted: 215 25% 18%;
+    --muted-foreground: 215 15% 60%;
+
+    --accent: 210 80% 55%;
+    --accent-foreground: 0 0% 100%;
+
+    --destructive: 0 62% 50%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 60% 45%;
+    --success-light: 142 40% 15%;
+    
+    --warning: 38 80% 50%;
+    --warning-light: 38 60% 15%;
+    
+    --info: 210 80% 55%;
+    --info-light: 210 60% 15%;
+    
+    --error: 0 62% 50%;
+    --error-light: 0 50% 15%;
+
+    --emergency: 0 75% 55%;
+    --emergency-light: 0 60% 15%;
+
+    --border: 215 25% 20%;
+    --input: 215 25% 20%;
+    --ring: 168 70% 45%;
+
+    --sidebar-background: 215 25% 10%;
+    --sidebar-foreground: 210 20% 90%;
+    --sidebar-primary: 168 70% 45%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 168 50% 15%;
+    --sidebar-accent-foreground: 168 70% 70%;
+    --sidebar-border: 215 25% 18%;
+    --sidebar-ring: 168 70% 45%;
+
+    --gradient-glass: linear-gradient(135deg, rgba(30,35,45,0.9) 0%, rgba(30,35,45,0.7) 100%);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-semibold tracking-tight;
+  }
+}
+
+@layer components {
+  /* Card Variants */
+  .card-elevated {
+    @apply bg-card rounded-xl border border-border shadow-md transition-all duration-200;
+    box-shadow: var(--shadow-card);
+  }
+  
+  .card-elevated:hover {
+    box-shadow: var(--shadow-card-hover);
+    @apply border-primary/20;
+  }
+
+  .card-glass {
+    @apply rounded-xl border border-white/20 backdrop-blur-lg;
+    background: var(--gradient-glass);
+  }
+
+  /* Status Badges */
+  .badge-pending {
+    @apply bg-warning-light text-warning border border-warning/20;
+  }
+  
+  .badge-approved {
+    @apply bg-success-light text-success border border-success/20;
+  }
+  
+  .badge-rejected {
+    @apply bg-error-light text-destructive border border-destructive/20;
+  }
+  
+  .badge-used {
+    @apply bg-muted text-muted-foreground border border-border;
+  }
+
+  .badge-emergency {
+    @apply bg-emergency-light text-emergency border border-emergency/20;
+  }
+
+  /* Balance Progress Bar */
+  .balance-progress {
+    @apply h-3 rounded-full bg-secondary overflow-hidden;
+  }
+  
+  .balance-progress-fill {
+    @apply h-full rounded-full transition-all duration-500 ease-out;
+    background: var(--gradient-primary);
+  }
+
+  /* Sidebar Navigation */
+  .sidebar-item {
+    @apply flex items-center gap-3 px-3 py-2.5 rounded-lg text-sidebar-foreground/80 transition-all duration-200;
+  }
+  
+  .sidebar-item:hover {
+    @apply bg-sidebar-accent text-sidebar-accent-foreground;
+  }
+  
+  .sidebar-item.active {
+    @apply bg-sidebar-accent text-sidebar-primary font-medium;
+  }
+
+  /* Form Stepper */
+  .stepper-item {
+    @apply flex items-center gap-2;
+  }
+  
+  .stepper-circle {
+    @apply w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 transition-all duration-200;
+  }
+  
+  .stepper-circle.active {
+    @apply border-primary bg-primary text-primary-foreground;
+  }
+  
+  .stepper-circle.completed {
+    @apply border-success bg-success text-success-foreground;
+  }
+  
+  .stepper-circle.pending {
+    @apply border-muted-foreground/30 bg-muted text-muted-foreground;
+  }
+
+  /* Medical Slip Styles */
+  .slip-container {
+    @apply bg-white border-2 border-gray-300 rounded-lg p-6 max-w-2xl mx-auto;
+    font-family: 'Times New Roman', serif;
+  }
+
+  .slip-header {
+    @apply border-b-2 border-gray-800 pb-4 mb-4 text-center;
+  }
+
+  .slip-field {
+    @apply border-b border-dotted border-gray-400 py-1;
+  }
+
+  /* Gradient Text */
+  .text-gradient-primary {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-primary);
+  }
+
+  .text-gradient-hero {
+    @apply bg-clip-text text-transparent;
+    background-image: var(--gradient-hero);
+  }
+
+  /* Button Variants */
+  .btn-gradient-primary {
+    @apply text-white font-medium transition-all duration-200 shadow-md hover:shadow-lg;
+    background: var(--gradient-primary);
+  }
+
+  .btn-gradient-primary:hover {
+    @apply opacity-90 scale-[1.02];
+  }
+
+  /* Skeleton Loading */
+  .skeleton {
+    @apply animate-pulse bg-muted rounded;
+  }
+
+  /* Table Styles */
+  .table-header {
+    @apply bg-muted/50 text-muted-foreground text-xs font-semibold uppercase tracking-wider;
+  }
+
+  .table-row {
+    @apply border-b border-border transition-colors hover:bg-muted/30;
+  }
+
+  /* Stats Card */
+  .stats-card {
+    @apply card-elevated p-6 flex flex-col gap-2;
+  }
+
+  .stats-value {
+    @apply text-3xl font-bold text-foreground;
+  }
+
+  .stats-label {
+    @apply text-sm text-muted-foreground;
+  }
+
+  .stats-icon {
+    @apply w-12 h-12 rounded-xl flex items-center justify-center;
+  }
+}
+
+@layer utilities {
+  /* Custom Shadows */
+  .shadow-soft {
+    box-shadow: var(--shadow-md);
+  }
+
+  .shadow-strong {
+    box-shadow: var(--shadow-xl);
+  }
+
+  /* Animations */
+  .animate-fade-in {
+    animation: fadeIn 0.3s ease-out;
+  }
+
+  .animate-slide-up {
+    animation: slideUp 0.4s ease-out;
+  }
+
+  .animate-scale-in {
+    animation: scaleIn 0.2s ease-out;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Print Styles */
+  @media print {
+    .no-print {
+      display: none !important;
+    }
+    
+    .print-only {
+      display: block !important;
+    }
+    
+    .slip-container {
+      border: 2px solid #000;
+      box-shadow: none;
+    }
+  }
+}

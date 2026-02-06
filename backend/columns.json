@@ -1,0 +1,47 @@
+[
+  {
+    "column_name": "assigned_counsellor_id"
+  },
+  {
+    "column_name": "assigned_counselor_id"
+  },
+  {
+    "column_name": "created_at"
+  },
+  {
+    "column_name": "department"
+  },
+  {
+    "column_name": "email"
+  },
+  {
+    "column_name": "full_name"
+  },
+  {
+    "column_name": "metadata"
+  },
+  {
+    "column_name": "mobile_number"
+  },
+  {
+    "column_name": "must_change_password"
+  },
+  {
+    "column_name": "password_hash"
+  },
+  {
+    "column_name": "role"
+  },
+  {
+    "column_name": "student_id"
+  },
+  {
+    "column_name": "updated_at"
+  },
+  {
+    "column_name": "user_id"
+  },
+  {
+    "column_name": "yearly_balance"
+  }
+]

@@ -1,0 +1,22 @@
+[
+  {
+    "email": "receptionist@medify.com",
+    "role": "receptionist",
+    "must_change_password": true
+  },
+  {
+    "email": "pharmacist@medify.com",
+    "role": "pharmacist",
+    "must_change_password": true
+  },
+  {
+    "email": "accountant@medify.com",
+    "role": "accountant",
+    "must_change_password": true
+  },
+  {
+    "email": "hod@medify.com",
+    "role": "hod",
+    "must_change_password": false
+  }
+]

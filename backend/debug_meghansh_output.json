@@ -1,0 +1,29 @@
+{
+  "user": {
+    "user_id": "c12e8270-f374-4960-bc4c-100a20c77847",
+    "full_name": "Meghansh Thakker",
+    "email": "d24ce184@charusat.edu.in",
+    "assigned_counsellor_id": "4a9d32e1-6779-482f-a0cf-6a14d8e43746",
+    "department": "CE"
+  },
+  "slips": [
+    {
+      "slip_no": 9,
+      "institute_id": 0,
+      "department_name": "CE",
+      "student_id": "c12e8270-f374-4960-bc4c-100a20c77847",
+      "student_name": "Meghansh Thakker",
+      "phone_no": "9909055454",
+      "date": "2026-02-04T18:30:00.000Z",
+      "counsellor_id": null,
+      "counsellor_name": "Assigned Counselor",
+      "approval_status": "pending",
+      "emergency_case": "no",
+      "description": "Eye Infection",
+      "service_type": "general_checkup",
+      "created_at": "2026-02-05T14:39:16.317Z",
+      "updated_at": "2026-02-05T14:39:16.317Z",
+      "remarks": null
+    }
+  ]
+}

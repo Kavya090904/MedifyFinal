@@ -1,0 +1,24 @@
+[
+    {
+        "full_name": "Alice Johnson",
+        "email": "alice@medify.com",
+        "role": "student",
+        "department": "Computer Science",
+        "student_id": "ST101",
+        "mobile_number": "9876543210"
+    },
+    {
+        "full_name": "Bob Smith",
+        "email": "bob@medify.com",
+        "role": "counselor",
+        "department": "Psychology",
+        "mobile_number": "8765432109"
+    },
+    {
+        "full_name": "Carol White",
+        "email": "carol@medify.com",
+        "role": "receptionist",
+        "department": "Administration",
+        "mobile_number": "7654321098"
+    }
+]

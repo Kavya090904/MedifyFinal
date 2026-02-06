@@ -1,0 +1,34 @@
+[dotenv@17.2.3] injecting env (3) from .env -- tip: 👥 sync secrets across teammates & machines: https://dotenvx.com/ops
+Database URL loaded successfully
+[dotenv@17.2.3] injecting env (0) from .env -- tip: ⚙️  enable debug logging with { debug: true }
+--- Starting Counselor Flow Verification ---
+1. Logging in as Admin...
+   Admin logged in.
+2. Ensuring Counselor exists...
+   Counselor created: counselor_1770139238861@test.com (0bdafdaf-532e-4151-ad51-29fda1302fec)
+3. Ensuring Student exists...
+   Student created: student_1770139238981@test.com (d243f529-e6cf-4b71-8aed-981bdcce05f4)
+4. Assigning Counselor to Student...
+   Assignment result: {
+  message: 'Counselor assigned successfully',
+  user: {
+    id: 'd243f529-e6cf-4b71-8aed-981bdcce05f4',
+    full_name: 'Test Student',
+    assigned_counsellor_id: '0bdafdaf-532e-4151-ad51-29fda1302fec'
+  }
+}
+   Assignment successful.
+Connected to PostgreSQL database
+   DB Check: assigned_counsellor_id = 0bdafdaf-532e-4151-ad51-29fda1302fec
+   DB Check: assigned_counsellor_id = 0bdafdaf-532e-4151-ad51-29fda1302fec
+   Expected Counselor ID = 0bdafdaf-532e-4151-ad51-29fda1302fec
+5. Logging in as Student...
+6. Generating Slip...
+TEST FAILED: SyntaxError: Unexpected token '<', "<!DOCTYPE "... is not valid JSON
+    at JSON.parse (<anonymous>)
+    at parseJSONFromBytes (node:internal/deps/undici/undici:5738:19)
+    at successSteps (node:internal/deps/undici/undici:5719:27)
+    at fullyReadBody (node:internal/deps/undici/undici:4609:9)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async consumeBody (node:internal/deps/undici/undici:5728:7)
+    at async test (C:\Users\Hasti\Downloads\health-pass-main\health-pass-main\backend\verifyCounselorFlow.ts:124:22)
