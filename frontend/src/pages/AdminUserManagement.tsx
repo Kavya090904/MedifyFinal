@@ -29,7 +29,7 @@ import {
     SelectValue,
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
-import { departments } from '@/data/mockData';
+import { departments, institutes } from '@/data/mockData';
 import { User, UserRole } from '@/types';
 import {
     MoreHorizontal,
@@ -120,7 +120,8 @@ export default function AdminUserManagement() {
                     role: currentUser.role,
                     department: currentUser.department,
                     student_id: currentUser.studentId,
-                    mobile_number: currentUser.mobileNumber
+                    mobile_number: currentUser.mobileNumber,
+                    institute: currentUser.institute
                 }),
             });
 
@@ -168,7 +169,8 @@ export default function AdminUserManagement() {
                     role: currentUser.role,
                     department: currentUser.department,
                     student_id: currentUser.studentId,
-                    mobile_number: currentUser.mobileNumber
+                    mobile_number: currentUser.mobileNumber,
+                    institute: currentUser.institute
                 }),
             });
 
@@ -383,6 +385,23 @@ export default function AdminUserManagement() {
                                                 </SelectContent>
                                             </Select>
                                         </div>
+                                        {currentUser.role === 'student' && (
+                                            <div className="grid gap-2">
+                                                <Label htmlFor="studentId">Student ID</Label>
+                                                <Input id="studentId" value={currentUser.studentId || ''} onChange={e => setCurrentUser({ ...currentUser, studentId: e.target.value })} placeholder="e.g. 23CE01" />
+                                            </div>
+                                        )}
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="institute">Institute</Label>
+                                            <Select value={currentUser.institute} onValueChange={value => setCurrentUser({ ...currentUser, institute: value })}>
+                                                <SelectTrigger>
+                                                    <SelectValue placeholder="Select institute" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    {institutes.map(i => <SelectItem key={i} value={i}>{i}</SelectItem>)}
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
                                     </div>
                                     <DialogFooter>
                                         <Button type="submit">Create User</Button>
@@ -535,6 +554,23 @@ export default function AdminUserManagement() {
                                     </SelectTrigger>
                                     <SelectContent>
                                         {departments.map(d => <SelectItem key={d} value={d}>{d}</SelectItem>)}
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            {currentUser.role === 'student' && (
+                                <div className="grid gap-2">
+                                    <Label htmlFor="edit-studentId">Student ID</Label>
+                                    <Input id="edit-studentId" value={currentUser.studentId || ''} onChange={e => setCurrentUser({ ...currentUser, studentId: e.target.value })} />
+                                </div>
+                            )}
+                            <div className="grid gap-2">
+                                <Label htmlFor="edit-institute">Institute</Label>
+                                <Select value={currentUser.institute} onValueChange={value => setCurrentUser({ ...currentUser, institute: value })}>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Select institute" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        {institutes.map(i => <SelectItem key={i} value={i}>{i}</SelectItem>)}
                                     </SelectContent>
                                 </Select>
                             </div>

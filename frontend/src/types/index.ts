@@ -26,6 +26,7 @@ export interface User {
   yearlyBalance?: number;
   assignedCounselorId?: string;
   mustChangePassword?: boolean;
+  institute?: string;
   avatar?: string;
 }
 

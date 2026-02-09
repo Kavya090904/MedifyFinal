@@ -5,7 +5,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
-import { UserCheck, Check, Search } from 'lucide-react';
+import { UserCheck, Check, Search, FileUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { User } from '@/types';
 
@@ -16,38 +16,41 @@ export function CounselorAssignment() {
     const [selectedCounselor, setSelectedCounselor] = useState<string>("");
     const [searchQuery, setSearchQuery] = useState("");
     const [isLoading, setIsLoading] = useState(true);
+    const [isBulkLoading, setIsBulkLoading] = useState(false);
+    const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+    const fetchData = async () => {
+        setIsLoading(true);
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) return;
+
+            const headers = { 'Authorization': `Bearer ${token}` };
+
+            // Fetch students
+            const studentsRes = await fetch('http://localhost:5000/api/auth/students', { headers });
+            const studentsData = await studentsRes.json();
+
+            // Fetch counselors
+            const counselorsRes = await fetch('http://localhost:5000/api/auth/counselors', { headers });
+            const counselorsData = await counselorsRes.json();
+
+            if (studentsRes.ok) setStudents(studentsData.students);
+            if (counselorsRes.ok) setCounselors(counselorsData.counselors);
+
+        } catch (error) {
+            console.error("Failed to fetch data:", error);
+            toast({
+                title: "Error",
+                description: "Failed to load students or counselors.",
+                variant: "destructive"
+            });
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
     useEffect(() => {
-        const fetchData = async () => {
-            try {
-                const token = localStorage.getItem('token');
-                if (!token) return;
-
-                const headers = { 'Authorization': `Bearer ${token}` };
-
-                // Fetch students
-                const studentsRes = await fetch('http://localhost:5000/api/auth/students', { headers });
-                const studentsData = await studentsRes.json();
-
-                // Fetch counselors
-                const counselorsRes = await fetch('http://localhost:5000/api/auth/counselors', { headers });
-                const counselorsData = await counselorsRes.json();
-
-                if (studentsRes.ok) setStudents(studentsData.students);
-                if (counselorsRes.ok) setCounselors(counselorsData.counselors);
-
-            } catch (error) {
-                console.error("Failed to fetch data:", error);
-                toast({
-                    title: "Error",
-                    description: "Failed to load students or counselors.",
-                    variant: "destructive"
-                });
-            } finally {
-                setIsLoading(false);
-            }
-        };
-
         fetchData();
     }, []);
 
@@ -125,6 +128,101 @@ export function CounselorAssignment() {
         }
     };
 
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = async (event) => {
+            try {
+                const json = JSON.parse(event.target?.result as string);
+                if (!Array.isArray(json)) {
+                    throw new Error("JSON must be an array");
+                }
+
+                // Smart mapping for the uploaded data
+                const processedData = json.map(item => {
+                    const studentId = item.student_id || item.studentId || "";
+                    const fullName = item.full_name || item.name || "";
+                    const role = studentId ? 'student' : 'counselor';
+
+                    // Generate email if missing
+                    let email = item.email;
+                    if (!email) {
+                        if (studentId) {
+                            email = `${studentId}@medify.com`.toLowerCase();
+                        } else {
+                            email = `${fullName.replace(/\s+/g, '.')}@medify.com`.toLowerCase();
+                        }
+                    }
+
+                    // Map counselor name for assignment
+                    const counselorName = item.counselor_name || item["current counselor"] || item.counselor;
+
+                    return {
+                        ...item,
+                        full_name: fullName,
+                        email: email,
+                        role: role,
+                        student_id: studentId,
+                        counselor_name: counselorName,
+                        department: item.department || "CE" // Default to CE if missing
+                    };
+                });
+
+                await handleBulkUpload(processedData);
+            } catch (error) {
+                console.error("JSON parsing error:", error);
+                toast({
+                    title: "Invalid File",
+                    description: `Please upload a valid JSON file. (Error: ${error instanceof Error ? error.message : "Unknown error"})`,
+                    variant: "destructive",
+                });
+            }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+    };
+
+    const handleBulkUpload = async (usersData: any[]) => {
+        setIsBulkLoading(true);
+        try {
+            const token = localStorage.getItem('token');
+            const response = await fetch('http://localhost:5000/api/auth/admin/bulk-create-users', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify({ users: usersData }),
+            });
+
+            const data = await response.json();
+            if (response.ok) {
+                toast({
+                    title: "Bulk Upload Processed",
+                    description: data.message,
+                });
+                fetchData(); // Refresh both lists
+            } else {
+                toast({
+                    title: "Bulk Upload Failed",
+                    description: data.message || "Failed to upload counselors.",
+                    variant: "destructive",
+                });
+            }
+        } catch (error) {
+            console.error('Bulk upload error:', error);
+            toast({
+                title: "Error",
+                description: "An unexpected error occurred during bulk upload.",
+                variant: "destructive",
+            });
+        } finally {
+            setIsBulkLoading(false);
+        }
+    };
+
     if (isLoading) {
         return <div className="p-8 text-center text-muted-foreground">Loading assignment data...</div>;
     }
@@ -141,6 +239,31 @@ export function CounselorAssignment() {
                         <CardDescription>Select students and assign them to a specific counselor</CardDescription>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-3">
+                        <input
+                            type="file"
+                            ref={fileInputRef}
+                            onChange={handleFileChange}
+                            accept=".json"
+                            className="hidden"
+                        />
+                        <Button
+                            variant="outline"
+                            className="w-full sm:w-auto"
+                            onClick={() => fileInputRef.current?.click()}
+                            disabled={isBulkLoading}
+                        >
+                            {isBulkLoading ? (
+                                <span className="flex items-center gap-2">
+                                    <span className="w-4 h-4 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+                                    Uploading...
+                                </span>
+                            ) : (
+                                <span className="flex items-center gap-2">
+                                    <FileUp className="w-4 h-4" />
+                                    Bulk Upload Data
+                                </span>
+                            )}
+                        </Button>
                         <div className="relative">
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                             <Input

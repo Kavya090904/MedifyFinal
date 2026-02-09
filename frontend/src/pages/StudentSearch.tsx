@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -23,10 +23,12 @@ import {
 import { mockSlips, departments, formatCurrency, formatDate } from '@/data/mockData';
 import { StatusBadge, EmergencyBadge } from '@/components/ui/status-badge';
 import { MedicalSlip } from '@/types';
-import { Search, User, FileText, CheckCircle, XCircle, Eye, AlertTriangle } from 'lucide-react';
+import { Search, User, FileText, CheckCircle, XCircle, Eye, AlertTriangle, Loader2 } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 
 type SlipStatusFilter = 'all' | 'pending' | 'approved' | 'rejected' | 'used';
+
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
 
 export default function StudentSearch() {
   const [search, setSearch] = useState('');
@@ -36,7 +38,56 @@ export default function StudentSearch() {
   const [showApproveDialog, setShowApproveDialog] = useState(false);
   const [showRejectDialog, setShowRejectDialog] = useState(false);
   const [rejectReason, setRejectReason] = useState('');
-  const [slips, setSlips] = useState(mockSlips);
+  const [slips, setSlips] = useState<MedicalSlip[]>([]);
+  const [isLoadingSlips, setIsLoadingSlips] = useState(true);
+
+  const fetchSlips = async () => {
+    setIsLoadingSlips(true);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/slips/all`, {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        // Map backend data to frontend model
+        const mappedSlips: MedicalSlip[] = data.slips.map((s: any) => ({
+          id: s.slip_no.toString(),
+          slipNumber: `SLP-${new Date(s.date).getFullYear()}-${s.slip_no.toString().padStart(4, '0')}`,
+          date: s.date,
+          studentId: s.student_id, // This is UUID, ideally we'd have the alphanumeric ID
+          studentName: s.student_name,
+          studentMobile: s.phone_no,
+          department: s.department_name,
+          institute: s.institute_id?.toString() || '',
+          serviceType: s.service_type,
+          purpose: s.description,
+          amountRequested: 0,
+          isEmergency: s.emergency_case === 'yes',
+          status: s.approval_status,
+          counselorRemarks: s.remarks,
+          createdAt: s.created_at,
+          updatedAt: s.updated_at
+        }));
+        setSlips(mappedSlips);
+      }
+    } catch (error) {
+      console.error('Error fetching slips:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch slips.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoadingSlips(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchSlips();
+  }, []);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -60,42 +111,78 @@ export default function StudentSearch() {
     return { total: filtered.length, pending, approved, rejected };
   }, [filtered]);
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     if (!selectedSlip) return;
-    setSlips((prev) =>
-      prev.map((s) =>
-        s.id === selectedSlip.id
-          ? {
-              ...s,
-              status: 'approved' as const,
-              counselorSignature: 'Counselor',
-              counselorApprovalDate: new Date().toISOString().slice(0, 10),
-            }
-          : s
-      )
-    );
-    toast({ title: 'Slip approved', description: `${selectedSlip.slipNumber} has been approved.` });
-    setShowApproveDialog(false);
-    setSelectedSlip(null);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/slips/${selectedSlip.id}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          approval_status: 'approved'
+        })
+      });
+
+      if (response.ok) {
+        toast({ title: 'Slip approved', description: `${selectedSlip.slipNumber} has been approved.` });
+        fetchSlips();
+      } else {
+        throw new Error('Failed to approve slip');
+      }
+    } catch (error) {
+      console.error('Approve error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to approve slip.',
+        variant: 'destructive',
+      });
+    } finally {
+      setShowApproveDialog(false);
+      setSelectedSlip(null);
+    }
   };
 
-  const handleReject = () => {
+  const handleReject = async () => {
     if (!selectedSlip || !rejectReason.trim()) return;
-    setSlips((prev) =>
-      prev.map((s) =>
-        s.id === selectedSlip.id
-          ? { ...s, status: 'rejected' as const, counselorRemarks: rejectReason }
-          : s
-      )
-    );
-    toast({
-      title: 'Slip rejected',
-      description: `${selectedSlip.slipNumber} has been rejected.`,
-      variant: 'destructive',
-    });
-    setShowRejectDialog(false);
-    setRejectReason('');
-    setSelectedSlip(null);
+    try {
+      const token = localStorage.getItem('token');
+      const response = await fetch(`${API_URL}/slips/${selectedSlip.id}/status`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          approval_status: 'rejected',
+          remarks: rejectReason
+        })
+      });
+
+      if (response.ok) {
+        toast({
+          title: 'Slip rejected',
+          description: `${selectedSlip.slipNumber} has been rejected.`,
+          variant: 'destructive',
+        });
+        fetchSlips();
+      } else {
+        throw new Error('Failed to reject slip');
+      }
+    } catch (error) {
+      console.error('Reject error:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to reject slip.',
+        variant: 'destructive',
+      });
+    } finally {
+      setShowRejectDialog(false);
+      setRejectReason('');
+      setSelectedSlip(null);
+    }
   };
 
   return (
@@ -214,7 +301,12 @@ export default function StudentSearch() {
             </CardDescription>
           </CardHeader>
           <CardContent>
-            {filtered.length === 0 ? (
+            {isLoadingSlips ? (
+              <div className="py-12 text-center text-muted-foreground">
+                <Loader2 className="w-12 h-12 mx-auto mb-4 animate-spin opacity-40" />
+                <p>Loading slips...</p>
+              </div>
+            ) : filtered.length === 0 ? (
               <div className="py-12 text-center text-muted-foreground">
                 <Search className="w-12 h-12 mx-auto mb-4 opacity-40" />
                 <p className="text-lg font-semibold text-foreground">No slips found</p>
@@ -389,7 +481,7 @@ export default function StudentSearch() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
-      </div>
-    </DashboardLayout>
+      </div >
+    </DashboardLayout >
   );
 }
