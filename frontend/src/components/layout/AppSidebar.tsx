@@ -23,6 +23,7 @@ import {
   Building2,
   Shield,
   Database,
+  UserCheck,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
@@ -38,7 +39,7 @@ const roleNavItems: Record<UserRole, NavItem[]> = {
     { title: 'Dashboard', href: '/dashboard', icon: Home },
     { title: 'Requisition Slip', href: '/generate-slip', icon: FileText },
     { title: 'Pending Approvals', href: '/pending-approvals', icon: CheckSquare, badge: 5 },
-
+    { title: 'Verify Students', href: '/student-verification', icon: UserCheck },
     { title: 'Student Search', href: '/student-search', icon: Search },
   ],
   receptionist: [

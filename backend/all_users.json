@@ -1,1 +1,82 @@
-[]
+[
+  {
+    "email": "admin@medify.com",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "kavyakalpesh994@gmail.com",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "receptionist@gmail.com",
+    "role": "student",
+    "must_change_password": true
+  },
+  {
+    "email": "nikita@gmail.com",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "vaishali@gmail.com",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "d24ce161@charusat.edu.in",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "d24ce157@charusat.edu.in",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "d24ce184@charusat.edu.in",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "d24ce171@charusat.edu.in",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "receptionist1@gmail.com",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "d24ce165@charusat.edu.in",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "rikita@medify.com",
+    "role": "student",
+    "must_change_password": true
+  },
+  {
+    "email": "neha@hod.com",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "d24ce156@charusat.edu.in",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "23ce143@charusat.edu.in",
+    "role": "student",
+    "must_change_password": false
+  },
+  {
+    "email": "muskan@medify.com",
+    "role": "student",
+    "must_change_password": false
+  }
+]

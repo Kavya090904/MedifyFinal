@@ -160,7 +160,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           role: userData.role || 'student',
           department: userData.department,
           student_id: userData.studentId || userData.id,
-          mobile_number: userData.mobileNumber
+          mobile_number: userData.mobileNumber,
+          counselor_name: userData.counselorName
         }),
       });
 

@@ -29,6 +29,7 @@ import Reports from "./pages/Reports";
 import CounselorAssignmentPage from "./pages/CounselorAssignmentPage";
 import AdminUserManagement from "./pages/AdminUserManagement";
 import AdminDataManagement from "./pages/AdminDataManagement";
+import StudentVerification from "./pages/StudentVerification";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -107,6 +108,7 @@ function AppRoutes() {
       <Route path="/monthly-summary" element={<ProtectedRoute><MonthlySummary /></ProtectedRoute>} />
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
       <Route path="/counselor-assignment" element={<ProtectedRoute><CounselorAssignmentPage /></ProtectedRoute>} />
+      <Route path="/student-verification" element={<ProtectedRoute><StudentVerification /></ProtectedRoute>} />
       <Route path="/admin/users" element={<ProtectedRoute><AdminUserManagement /></ProtectedRoute>} />
       <Route path="/admin/records" element={<ProtectedRoute><AdminDataManagement /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />

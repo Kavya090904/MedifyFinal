@@ -42,6 +42,7 @@ function StudentDashboard() {
 
   const totalBudget = 10000;
   const usedAmount = totalBudget - (user?.yearlyBalance || 7500);
+  const remainingAmount = user?.yearlyBalance || 7500;
 
   useEffect(() => {
     const fetchSlips = async () => {
@@ -70,70 +71,218 @@ function StudentDashboard() {
 
   const pendingCount = slips.filter(s => s.approval_status === 'pending').length;
   const approvedCount = slips.filter(s => s.approval_status === 'approved').length;
+  const rejectedCount = slips.filter(s => s.approval_status === 'rejected').length;
   const recentSlips = slips.slice(0, 3);
 
+  // Chart Data: Balance Distribution
+  const balanceData = [
+    { name: 'Used', value: usedAmount, color: '#f59e0b' },
+    { name: 'Remaining', value: remainingAmount, color: '#10b981' },
+  ];
+
+  // Chart Data: Slips Status
+  const slipStatusData = [
+    { name: 'Pending', value: pendingCount, color: '#f59e0b' },
+    { name: 'Approved', value: approvedCount, color: '#10b981' },
+    { name: 'Rejected', value: rejectedCount, color: '#ef4444' },
+  ].filter(d => d.value > 0);
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-8 animate-in fade-in duration-500">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Welcome back, {user?.name ? user.name.split(' ')[0] : 'User'}!</h1>
-          <p className="text-muted-foreground">Manage your medical benefits and track expenses</p>
+          <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary to-primary-dark">
+            Welcome back, {user?.name ? user.name.split(' ')[0] : 'User'}!
+          </h1>
+          <p className="text-muted-foreground mt-1">
+            Your personal health dashboard. Track your benefits and requests.
+          </p>
         </div>
         <Link to="/generate-slip">
-          <Button className="btn-gradient-primary">
+          <Button className="btn-gradient-primary shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all">
             <FileText className="w-4 h-4 mr-2" />
-            Generate Requisition Slip
+            New Requisition
           </Button>
         </Link>
       </div>
 
-      {/* Balance Card */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        <div className="lg:col-span-2">
-          <BalanceCard totalBudget={totalBudget} usedAmount={usedAmount} />
+      {/* Main Stats Grid */}
+      <div className="grid gap-6 md:grid-cols-12">
+        {/* Balance Card - Takes roughly half width on large screens */}
+        <div className="md:col-span-12 lg:col-span-7 xl:col-span-8 space-y-6">
+          {/* Custom Balance Display */}
+          <div className="rounded-2xl bg-gradient-to-br from-primary/90 to-primary-dark text-primary-foreground p-6 shadow-xl relative overflow-hidden">
+            <div className="absolute top-0 right-0 p-4 opacity-10">
+              <Wallet className="w-32 h-32" />
+            </div>
+            <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+              <div>
+                <p className="text-primary-foreground/80 font-medium mb-1">Yearly Medical Balance</p>
+                <h2 className="text-4xl font-bold tracking-tight">{formatCurrency(remainingAmount)}</h2>
+                <div className="mt-4 flex items-center gap-2 text-sm bg-black/10 w-fit px-3 py-1 rounded-full backdrop-blur-sm">
+                  <span className="opacity-80">Total Budget:</span>
+                  <span className="font-semibold">{formatCurrency(totalBudget)}</span>
+                </div>
+              </div>
+              {/* Mini Pie Chart for Usage */}
+              <div className="bg-white/10 p-4 rounded-xl backdrop-blur-md border border-white/10 flex items-center gap-4">
+                <div className="h-16 w-16 relative">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={balanceData}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={20}
+                        outerRadius={30}
+                        dataKey="value"
+                        stroke="none"
+                        startAngle={90}
+                        endAngle={-270}
+                      >
+                        {balanceData.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.name === 'Remaining' ? '#ffffff' : 'rgba(255,255,255,0.3)'} />
+                        ))}
+                      </Pie>
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-wider opacity-70">Used</p>
+                  <p className="text-xl font-bold">{((usedAmount / totalBudget) * 100).toFixed(0)}%</p>
+                </div>
+              </div>
+            </div>
+            {/* Progress Bar */}
+            <div className="mt-8 relative h-2 bg-black/20 rounded-full overflow-hidden">
+              <div
+                className="absolute top-0 left-0 h-full bg-white transition-all duration-1000 ease-out"
+                style={{ width: `${(remainingAmount / totalBudget) * 100}%` }}
+              />
+            </div>
+            <p className="text-xs mt-2 opacity-70 text-right">{((remainingAmount / totalBudget) * 100).toFixed(0)}% remaining for the year</p>
+          </div>
+
+          {/* Quick Stats Row */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+            <div className="bg-card p-4 rounded-xl border border-border/50 shadow-sm flex flex-col items-center justify-center text-center hover:bg-muted/50 transition-colors">
+              <div className="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center mb-2">
+                <Clock className="w-5 h-5 text-warning" />
+              </div>
+              <span className="text-2xl font-bold">{pendingCount}</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Pending</span>
+            </div>
+            <div className="bg-card p-4 rounded-xl border border-border/50 shadow-sm flex flex-col items-center justify-center text-center hover:bg-muted/50 transition-colors">
+              <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center mb-2">
+                <CheckCircle className="w-5 h-5 text-success" />
+              </div>
+              <span className="text-2xl font-bold">{approvedCount}</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Approved</span>
+            </div>
+            <div className="bg-card p-4 rounded-xl border border-border/50 shadow-sm flex flex-col items-center justify-center text-center hover:bg-muted/50 transition-colors col-span-2 sm:col-span-1">
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+                <FileText className="w-5 h-5 text-primary" />
+              </div>
+              <span className="text-2xl font-bold">{slips.length}</span>
+              <span className="text-xs text-muted-foreground uppercase tracking-wider font-semibold">Total Slips</span>
+            </div>
+          </div>
         </div>
-        <div className="space-y-4">
-          <StatsCard
-            title="Pending Slips"
-            value={pendingCount}
-            icon={Clock}
-            iconColor="warning"
-          />
-          <StatsCard
-            title="Approved Slips"
-            value={approvedCount}
-            icon={CheckCircle}
-            iconColor="success"
-          />
+
+        {/* Right Column: Recent Activity / Status Chart */}
+        <div className="md:col-span-12 lg:col-span-5 xl:col-span-4 space-y-6">
+          <Card className="h-full border-none shadow-lg bg-gradient-to-br from-white to-gray-50 dark:from-gray-900 dark:to-gray-800/50">
+            <CardHeader>
+              <CardTitle className="text-lg">Request Status</CardTitle>
+              <CardDescription>Overview of your slip statii</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center justify-center h-[300px]">
+              {slipStatusData.length > 0 ? (
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie
+                      data={slipStatusData}
+                      cx="50%"
+                      cy="50%"
+                      innerRadius={60}
+                      outerRadius={90}
+                      paddingAngle={5}
+                      dataKey="value"
+                    >
+                      {slipStatusData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} strokeWidth={0} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{ borderRadius: '8px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+                    />
+                    <text x="50%" y="50%" textAnchor="middle" dominantBaseline="middle">
+                      <tspan x="50%" dy="-10" fontSize="24" fontWeight="bold" fill="hsl(var(--foreground))">
+                        {slips.length}
+                      </tspan>
+                      <tspan x="50%" dy="20" fontSize="12" fill="hsl(var(--muted-foreground))">
+                        Total
+                      </tspan>
+                    </text>
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <div className="flex flex-col items-center text-muted-foreground">
+                  <div className="w-16 h-16 rounded-full bg-muted flex items-center justify-center mb-4">
+                    <Activity className="w-8 h-8 opacity-50" />
+                  </div>
+                  <p>No activity yet</p>
+                </div>
+              )}
+              <div className="flex gap-4 justify-center w-full mt-4">
+                {slipStatusData.map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-2">
+                    <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                    <span className="text-xs text-muted-foreground">{item.name}</span>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
 
-      {/* Recent Slips */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+      {/* Recent Slips Section */}
+      <Card className="border-none shadow-xl overflow-hidden bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-border/50 bg-gray-50/50 dark:bg-gray-800/50">
           <div>
-            <CardTitle>Recent Medical Slips</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              <Clock className="w-5 h-5 text-primary" />
+              Recent Medical Slips
+            </CardTitle>
             <CardDescription>Your latest medical slip requests</CardDescription>
           </div>
           <Link to="/my-slips">
-            <Button variant="ghost" size="sm">
+            <Button variant="ghost" size="sm" className="hover:bg-primary/10 hover:text-primary">
               View All
               <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </Link>
         </CardHeader>
-        <CardContent>
-          <div className="space-y-4">
+        <CardContent className="p-0">
+          <div className="divide-y divide-border/50">
             {isLoading ? (
-              <div className="text-center py-8">Loading...</div>
+              <div className="text-center py-12">
+                <div className="animate-pulse space-y-4 max-w-md mx-auto">
+                  <div className="h-4 bg-gray-200 rounded w-3/4 mx-auto"></div>
+                  <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+                </div>
+              </div>
             ) : recentSlips.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <FileText className="w-12 h-12 mx-auto mb-3 opacity-50" />
-                <p>No slips generated yet</p>
+              <div className="text-center py-12 text-muted-foreground bg-gray-50/30">
+                <FileText className="w-16 h-16 mx-auto mb-4 opacity-20" />
+                <h3 className="text-lg font-medium mb-1">No slips generated yet</h3>
+                <p className="mb-4 text-sm opacity-80">Generate your first requisition slip to get started.</p>
                 <Link to="/generate-slip">
-                  <Button variant="link" className="mt-2">
-                    Generate your first requisition slip
+                  <Button variant="outline" className="gap-2">
+                    <FileText className="w-4 h-4" />
+                    Create Requisition
                   </Button>
                 </Link>
               </div>
@@ -141,24 +290,30 @@ function StudentDashboard() {
               recentSlips.map((slip) => (
                 <div
                   key={slip.slip_no}
-                  className="flex items-center justify-between p-4 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
+                  className="flex items-center justify-between p-6 hover:bg-muted/30 transition-all group"
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 rounded-lg bg-primary-light flex items-center justify-center">
-                      <FileText className="w-5 h-5 text-primary" />
+                  <div className="flex items-center gap-5">
+                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center shadow-sm transition-colors
+                        ${slip.approval_status === 'approved' ? 'bg-success-light text-success' :
+                        slip.approval_status === 'rejected' ? 'bg-destructive-light text-destructive' : 'bg-warning-light text-warning'}
+                    `}>
+                      <FileText className="w-6 h-6" />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground">SLIP-{slip.slip_no.toString().padStart(4, '0')}</p>
-                      <p className="text-sm text-muted-foreground">{slip.description.slice(0, 40)}...</p>
+                      <div className="flex items-center gap-2">
+                        <p className="font-bold text-foreground text-lg">SLIP-{slip.slip_no}</p>
+                        {slip.emergency_case === 'yes' && <EmergencyBadge />}
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-0.5 line-clamp-1 max-w-md">
+                        {slip.description || 'No description provided'}
+                      </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4">
-                    {slip.emergency_case === 'yes' && <EmergencyBadge />}
+                  <div className="flex flex-col items-end gap-1">
                     <StatusBadge status={slip.approval_status} />
-                    <div className="text-right">
-                      {/* Amount requested removed as per request */}
-                      <p className="text-sm text-muted-foreground">{formatDate(slip.date)}</p>
-                    </div>
+                    <span className="text-xs text-muted-foreground font-medium mt-1 bg-gray-100 dark:bg-gray-800 px-2 py-0.5 rounded-full">
+                      {formatDate(slip.date)}
+                    </span>
                   </div>
                 </div>
               ))
@@ -167,7 +322,36 @@ function StudentDashboard() {
         </CardContent>
       </Card>
 
-
+      {/* Footer / Quick Tips */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div className="bg-blue-50 dark:bg-blue-900/10 p-4 rounded-xl border border-blue-100 dark:border-blue-900/20 flex gap-3 items-start">
+          <div className="bg-blue-100 dark:bg-blue-900/40 p-2 rounded-lg text-blue-600 dark:text-blue-400">
+            <TrendingDown className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-semibold text-blue-900 dark:text-blue-300 text-sm">Save your budget</h4>
+            <p className="text-xs text-blue-700 dark:text-blue-400 mt-1">Visit OPD for minor issues to save your yearly allowance.</p>
+          </div>
+        </div>
+        <div className="bg-purple-50 dark:bg-purple-900/10 p-4 rounded-xl border border-purple-100 dark:border-purple-900/20 flex gap-3 items-start">
+          <div className="bg-purple-100 dark:bg-purple-900/40 p-2 rounded-lg text-purple-600 dark:text-purple-400">
+            <Activity className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-semibold text-purple-900 dark:text-purple-300 text-sm">Emergency Access</h4>
+            <p className="text-xs text-purple-700 dark:text-purple-400 mt-1">Emergency slips are auto-approved for immediate care.</p>
+          </div>
+        </div>
+        <div className="bg-amber-50 dark:bg-amber-900/10 p-4 rounded-xl border border-amber-100 dark:border-amber-900/20 flex gap-3 items-start">
+          <div className="bg-amber-100 dark:bg-amber-900/40 p-2 rounded-lg text-amber-600 dark:text-amber-400">
+            <Calendar className="w-5 h-5" />
+          </div>
+          <div>
+            <h4 className="font-semibold text-amber-900 dark:text-amber-300 text-sm">Validity</h4>
+            <p className="text-xs text-amber-700 dark:text-amber-400 mt-1">Slips are valid for 24 hours after approval.</p>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

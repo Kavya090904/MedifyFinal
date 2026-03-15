@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,17 +24,48 @@ export default function RegisterPage() {
         mobileNumber: '',
         department: '',
         institute: '',
+        counselorName: '',
     });
+    const [counselors, setCounselors] = useState<{ full_name: string }[]>([]);
+
+    useEffect(() => {
+        const fetchCounselors = async () => {
+            if (formData.department) {
+                try {
+                    const response = await fetch(`http://localhost:5000/api/auth/counselors/public?department=${encodeURIComponent(formData.department)}`);
+                    if (response.ok) {
+                        const data = await response.json();
+                        setCounselors(data.counselors);
+                    }
+                } catch (error) {
+                    console.error('Failed to fetch counselors', error);
+                }
+            } else {
+                setCounselors([]);
+            }
+            // Reset counselor name when department changes
+            setFormData(prev => ({ ...prev, counselorName: '' }));
+        };
+        fetchCounselors();
+    }, [formData.department]);
 
     const handleChange = (field: string, value: string) => {
-        setFormData(prev => ({ ...prev, [field]: value }));
+        if (field === 'mobileNumber') {
+            // Only allow numbers and limit to 10 digits
+            const numericValue = value.replace(/\D/g, '');
+            if (numericValue.length <= 10) {
+                setFormData(prev => ({ ...prev, [field]: numericValue }));
+            }
+        } else {
+            setFormData(prev => ({ ...prev, [field]: value }));
+        }
     };
 
     const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
             await register(formData);
-            toast.success('Registration successful! Please sign in.');
+            toast.success('Registration successful! Please wait for counselor verification.');
             navigate('/');
         } catch (error: any) {
             toast.error(error.message || 'Registration failed');
@@ -135,14 +166,21 @@ export default function RegisterPage() {
 
                                 <div className="space-y-2">
                                     <Label htmlFor="mobile">Mobile Number</Label>
-                                    <Input
-                                        id="mobile"
-                                        type="tel"
-                                        placeholder="+91 XXXXX XXXXX"
-                                        value={formData.mobileNumber}
-                                        onChange={(e) => handleChange('mobileNumber', e.target.value)}
-                                        required
-                                    />
+                                    <div className="relative">
+                                        <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium z-10 select-none">
+                                            +91
+                                        </span>
+                                        <Input
+                                            id="mobile"
+                                            type="tel"
+                                            placeholder="Enter 10 digit mobile number"
+                                            className="pl-12"
+                                            value={formData.mobileNumber}
+                                            onChange={(e) => handleChange('mobileNumber', e.target.value)}
+                                            maxLength={10}
+                                            required
+                                        />
+                                    </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -172,6 +210,26 @@ export default function RegisterPage() {
                                             </SelectContent>
                                         </Select>
                                     </div>
+                                </div>
+
+                                <div className="space-y-2">
+                                    <Label htmlFor="counselorName">Counselor Name</Label>
+                                    <Select
+                                        value={formData.counselorName}
+                                        onValueChange={(val) => handleChange('counselorName', val)}
+                                        disabled={!formData.department}
+                                    >
+                                        <SelectTrigger>
+                                            <SelectValue placeholder={formData.department ? "Select Counselor" : "Select Department First"} />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {counselors.map((counselor) => (
+                                                <SelectItem key={counselor.full_name} value={counselor.full_name}>
+                                                    {counselor.full_name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
 
                                 <div className="space-y-2">
